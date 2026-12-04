@@ -709,7 +709,8 @@ function showSiteSong(s){$('wRes').hidden=true;$('wSong').hidden=false;
   <p class="note">Abra a cifra num destes sites e clique em <b>Ver no Cifras simples</b> nos favoritos para trazê-la para cá:</p>
   <div class="wlinks">${songLinks(s).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>`;
   $('wsBack').onclick=()=>{$('wSong').hidden=true;$('wRes').hidden=false;};}
-async function importFromHash(){const h=location.hash;if(!h.startsWith('#import='))return;
+const BOOT_HASH=location.hash;
+async function importFromHash(hh){const h=typeof hh==='string'?hh:location.hash;if(!h.startsWith('#import='))return;
   try{let b=h.slice(8).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
     const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const d=JSON.parse(txt);
     try{history.replaceState(null,'','#');}catch(e){}
@@ -727,7 +728,7 @@ $('wForm').onsubmit=e=>{e.preventDefault();runWeb($('wq').value);};
 $('wRes').onclick=e=>{const r=e.target.closest('.wrow');if(!r)return;const x=W.items[+r.dataset.i];if(!x)return;isSite().then(site=>site?showSiteSong(x):openSong(x));};
 $('wvNav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;W.vi=Math.max(0,Math.min(W.vers.length-1,W.vi+ +b.dataset.v));drawPrev();loadPrev(W.vers[W.vi]);};
 $('wBack').onclick=()=>{W.gen++;$('wPrev').hidden=true;$('wRes').hidden=false;renderWeb();};
-setTimeout(importFromHash,0);
+setTimeout(()=>importFromHash(BOOT_HASH),0);
 $('wCopy').onclick=()=>{const v=W.vers[W.vi],p=v&&W.prev[v.url];if(!p||!p.raw)return;const s={id:newId(),title:p.title,artist:p.artist,raw:p.raw,src:v.url,tr:0,capo:0,created:Date.now()};store.save(s);open(s);};
 
 /* ---------- views ---------- */

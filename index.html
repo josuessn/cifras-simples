@@ -158,7 +158,7 @@ a.btn:hover{border-color:var(--mute)}
 .empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}aside{display:none;border-bottom:1px solid var(--line);padding-bottom:12px}aside.open{display:block}#sideBtn{display:inline-block}}
 @media(max-width:600px){.top h1{font-size:23px}.two{grid-template-columns:1fr}.tools{gap:8px 12px}.grp>span{display:none}.grp>span.keep{display:inline}.rule{grid-template-columns:auto minmax(0,1fr) auto}.rule .ar{display:none}.rule input[type=text]{grid-column:2}.rule .del{grid-column:3;grid-row:1}}
-#web{max-width:900px}.wsite{margin:14px 0 4px}.wsite h3{margin:0 0 4px;font-size:15px;color:var(--brand)}
+#web{max-width:900px}#wSite{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 10px}.bm{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--brand);color:#fff!important;text-decoration:none;font-weight:600;cursor:grab}.wlinks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.wlinks a{padding:7px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink,inherit);font-weight:600}.wlinks a:hover{background:var(--panel)}.wsite{margin:14px 0 4px}.wsite h3{margin:0 0 4px;font-size:15px;color:var(--brand)}
 .whead{margin:14px 0 6px;font-size:15px;color:var(--brand)}.wvnav{display:flex;align-items:center;gap:8px;margin:6px 0}.wvnav span{font-size:14px;font-weight:600}.wvnav button{min-width:36px}
 .wph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start;margin-top:8px}.wph h3{margin:0;font-size:26px;letter-spacing:-.01em}.wph p{margin:2px 0}
 #wpRaw{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.5;white-space:pre;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:65vh;overflow-y:auto}
@@ -208,7 +208,10 @@ a.btn:hover{border-color:var(--mute)}
       <div class="hh"><h2>Buscar nos sites</h2></div>
       <form id="wForm" class="hctl"><input id="wq" type="search" placeholder="Artista ou música" aria-label="Música"><button class="pri" id="wGo">Buscar</button></form>
       <p class="note" id="wNote" style="margin:0 0 8px">Digite um artista para ver as músicas mais acessadas dele, ou o nome de uma música. Ao abrir uma música, procuro as versões no Cifra Club, no Ultimate Guitar e no Banana Cifras. Usa o navegador do app Claude para computador.</p>
+      <div id="wSite" hidden><p class="note" style="margin:0 0 6px">Para trazer uma cifra: abra ela no site, clique no botão <b>Ver no Cifras simples</b> nos seus favoritos e a cifra aparece aqui para você conferir e salvar.</p>
+        <p class="note" style="margin:0">Ainda não tem o botão? Arraste este link para a barra de favoritos do navegador (no computador): <a id="bmLink" class="bm" href="#">Ver no Cifras simples</a></p></div>
       <div id="wRes"></div>
+      <div id="wSong" hidden></div>
       <div id="wPrev" hidden>
         <div class="wph"><div><h3 id="wpT"></h3><p class="art" id="wpA"></p><div class="vnav wvnav" id="wvNav"></div><p class="note" id="wpS"></p></div>
           <div class="acts"><button class="pri" id="wCopy">Copiar para minhas cifras</button><button id="wBack">Voltar aos resultados</button></div></div>
@@ -665,10 +668,10 @@ function renderWeb(){const R=$('wRes');let h='';
   R.innerHTML=h;}
 
 async function runWeb(q){q=q.trim();if(!q)return;const g=++W.gen;W.q=q;W.err='';W.mode='busy';$('wPrev').hidden=true;$('wRes').hidden=false;renderWeb();
-  try{if(!(await getMcp())){const e=new Error('');e.code='no_mcp';throw e;}
-    const j=await ccSearch(q,1);if(g!==W.gen)return;const top=j.top_result;
+  try{const site=await isSite();const S=site?siteSearch:ccSearch;$('wSong').hidden=true;
+    const j=await S(q,1);if(g!==W.gen)return;const top=j.top_result;
     if(top&&top.type==='artist'){let songs=(j.results||[]).filter(x=>x.type==='song'&&x.artist&&x.artist.slug===top.slug);
-      if(songs.length<12){try{const j2=await ccSearch(q,2);songs=songs.concat((j2.results||[]).filter(x=>x.type==='song'&&x.artist&&x.artist.slug===top.slug));}catch(e){}}
+      if(songs.length<12){try{const j2=await S(q,2);songs=songs.concat((j2.results||[]).filter(x=>x.type==='song'&&x.artist&&x.artist.slug===top.slug));}catch(e){}}
       const seen=new Set();W.items=songs.filter(x=>!seen.has(x.slug)&&seen.add(x.slug)).map(ccSong);W.head=`Mais acessadas de ${top.name}`;}
     else{W.items=[top,...(j.results||[])].filter(x=>x&&x.type==='song'&&x.artist&&x.slug).slice(0,12).map(ccSong);W.head=`Músicas com "${q}"`;}
     if(g!==W.gen)return;W.mode='list';}
@@ -677,7 +680,7 @@ async function runWeb(q){q=q.trim();if(!q)return;const g=++W.gen;W.q=q;W.err='';
 
 function drawPrev(){const v=W.vers[W.vi],s=W.song;const n=W.vers.length;
   $('wpT').textContent=s.title;$('wpA').textContent=s.artist;
-  $('wvNav').innerHTML=`<button data-v="-1" ${W.vi<=0?'disabled':''} aria-label="Versão anterior">◀</button><span>Versão ${W.vi+1} de ${n}${W.finding?'…':''}</span><button data-v="1" ${W.vi>=n-1?'disabled':''} aria-label="Próxima versão">▶</button>`;
+  $('wvNav').hidden=n<2&&!W.finding;$('wvNav').innerHTML=`<button data-v="-1" ${W.vi<=0?'disabled':''} aria-label="Versão anterior">◀</button><span>Versão ${W.vi+1} de ${n}${W.finding?'…':''}</span><button data-v="1" ${W.vi>=n-1?'disabled':''} aria-label="Próxima versão">▶</button>`;
   const P=W.prev[v.url];
   $('wpS').innerHTML=`${esc(v.label)}${P&&P.info?' · '+esc(P.info):''} · <a href="${esc(v.url)}" target="_blank" rel="noopener">ver no site</a>`+(W.finding?'<br>Procurando versões nos outros sites…':'');
   $('wCopy').disabled=!(P&&P.raw);
@@ -692,12 +695,39 @@ async function openSong(s){const g=++W.gen;W.song=s;W.vers=[{site:'cc',url:s.url
   for(const fn of [ugVersions,bcVersions]){try{const v=await fn(s);if(g!==W.gen)return;W.vers.push(...v);}catch(e){}if(g===W.gen)drawPrev();}
   if(g!==W.gen)return;W.finding=false;drawPrev();}
 
+
+/* ---------- modo site (fora do Claude): busca do Cifra Club + botão de favoritos ---------- */
+const BM='javascript:'+encodeURIComponent("(async()=>{const w=window.open('','_blank');const sel=String(getSelection()||'');const P=[...document.querySelectorAll('pre')].sort((a,b)=>b.textContent.length-a.textContent.length)[0];let raw=sel.trim().length>40?sel:(P?(P.innerText.trim()?P.innerText:P.textContent):'');raw=raw.replace(/\\r/g,'').replace(/\\u200b/g,'');if(raw.trim().length<20){if(w)w.close();alert('N\u00e3o achei a cifra nesta p\u00e1gina. Selecione o texto da cifra e clique de novo.');return;}const h=location.hostname;let t=document.title,a='';if(/cifraclub/.test(h)){const p=t.split(' - ');t=p[0];a=p[1]||'';}else if(/bananacifras/.test(h)){const p=t.split(/ CIFRA /);t=p[0];a=p[1]||'';}else if(/ultimate-guitar/.test(h)){const e=document.querySelector('h1');const m=e&&e.parentElement.innerText.match(/^(.*?) (?:Chords|Tab|Ukulele Chords|Bass Tab)\\s*by (.*)$/m);if(m){t=m[1];a=m[2];}}else{const p=t.split(/ - | \\| /);t=p[0];a=p[1]||'';}const d=JSON.stringify({t:t.trim(),a:a.trim(),r:raw,s:location.href.split('#')[0]});const cs=new Blob([d]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));const url='https://josuessn.github.io/cifras-simples/#import='+btoa(b).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');if(w)w.location.href=url;else location.href=url;})();");
+let siteMode=null;async function isSite(){if(siteMode===null)siteMode=!(await getMcp());return siteMode;}
+(async()=>{if(await isSite()){$('wSite').hidden=false;$('bmLink').href=BM;}})();
+$('bmLink').onclick=e=>{e.preventDefault();};
+async function siteSearch(q,page){const r=await fetch('https://solr.sscdn.co/cifraclub-explore/v1/search?q='+encodeURIComponent(q)+'&_page='+page+'&type=all&lang=pt');if(!r.ok)throw new Error('A busca do Cifra Club não respondeu.');return r.json();}
+function songLinks(s){const q=encodeURIComponent(s.title+' '+s.artist);
+  return [['Cifra Club',s.url],['Ultimate Guitar','https://www.ultimate-guitar.com/search.php?title='+q+'&type=300'],['Banana Cifras','https://www.google.com/search?q=site%3Abananacifras.com+'+q],['Cifras.com.br','https://www.google.com/search?q=site%3Acifras.com.br+'+q]];}
+function showSiteSong(s){$('wRes').hidden=true;$('wSong').hidden=false;
+  $('wSong').innerHTML=`<div class="wph"><div><h3>${esc(s.title)}</h3><p class="art">${esc(s.artist)}</p></div><div class="acts"><button id="wsBack">Voltar aos resultados</button></div></div>
+  <p class="note">Abra a cifra num destes sites e clique em <b>Ver no Cifras simples</b> nos favoritos para trazê-la para cá:</p>
+  <div class="wlinks">${songLinks(s).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>`;
+  $('wsBack').onclick=()=>{$('wSong').hidden=true;$('wRes').hidden=false;};}
+async function importFromHash(){const h=location.hash;if(!h.startsWith('#import='))return;
+  try{let b=h.slice(8).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+    const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const d=JSON.parse(txt);
+    try{history.replaceState(null,'','#');}catch(e){}
+    let site='cc';if(/bananacifras/.test(d.s))site='bc';else if(/ultimate-guitar/.test(d.s))site='ug';else if(!/cifraclub/.test(d.s))site='x';
+    let host='';try{host=new URL(d.s).hostname.replace(/^www\./,'');}catch(e){}
+    const raw=String(d.r||'').replace(/\r/g,'').replace(/\s+$/,'');
+    showWeb();W.gen++;W.song={title:d.t||'Sem título',artist:d.a||''};W.vers=[{site,url:d.s,label:'Trazida do '+(SITES[site]||host||'site')}];W.vi=0;W.finding=false;
+    W.prev={[d.s]:{title:d.t||'Sem título',artist:d.a||'',raw,info:''}};$('wRes').hidden=true;$('wSong').hidden=true;$('wPrev').hidden=false;drawPrev();}
+  catch(e){showWeb();W.err='Não consegui ler a cifra que veio pelo botão. Tente de novo na página da cifra.';W.mode='list';renderWeb();}}
+window.addEventListener('hashchange',importFromHash);
+
 function showWeb(){stopScroll();closePanel();hidePop();$('viewer').hidden=true;$('editor').hidden=true;$('favView').hidden=true;$('home').hidden=true;$('web').hidden=false;$('side').classList.remove('open');window.scrollTo(0,0);setTimeout(()=>$('wq').focus(),0);}
 $('bWeb').onclick=showWeb;
 $('wForm').onsubmit=e=>{e.preventDefault();runWeb($('wq').value);};
-$('wRes').onclick=e=>{const r=e.target.closest('.wrow');if(!r)return;const x=W.items[+r.dataset.i];if(x)openSong(x);};
+$('wRes').onclick=e=>{const r=e.target.closest('.wrow');if(!r)return;const x=W.items[+r.dataset.i];if(!x)return;isSite().then(site=>site?showSiteSong(x):openSong(x));};
 $('wvNav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;W.vi=Math.max(0,Math.min(W.vers.length-1,W.vi+ +b.dataset.v));drawPrev();loadPrev(W.vers[W.vi]);};
 $('wBack').onclick=()=>{W.gen++;$('wPrev').hidden=true;$('wRes').hidden=false;renderWeb();};
+setTimeout(importFromHash,0);
 $('wCopy').onclick=()=>{const v=W.vers[W.vi],p=v&&W.prev[v.url];if(!p||!p.raw)return;const s={id:newId(),title:p.title,artist:p.artist,raw:p.raw,src:v.url,tr:0,capo:0,created:Date.now()};store.save(s);open(s);};
 
 /* ---------- views ---------- */
@@ -706,7 +736,7 @@ function open(s){
   $('editor').hidden=true;$('favView').hidden=true;curFav=null;$('viewer').hidden=false;$('side').classList.remove('open');
   $('sTitle').value=cur.title||'';$('sArtist').value=cur.artist||'';
   $('bSave').hidden=!(cur.example||(cur.fav!=null&&!cur.id));$('bDel').hidden=!cur.id;
-  const fsrc=cur.src||(cur.fav!=null&&FAVS[cur.fav]?FAVS[cur.fav].src:'');$('srcLine').innerHTML=fsrc?`Cifra copiada do <a href="${esc(fsrc)}" target="_blank" rel="noopener">${fsrc.includes('bananacifras')?'Banana Cifras':fsrc.includes('ultimate-guitar')?'Ultimate Guitar':'Cifra Club'}</a>, do jeito que está lá.`:'';
+  const fsrc=cur.src||(cur.fav!=null&&FAVS[cur.fav]?FAVS[cur.fav].src:'');$('srcLine').innerHTML=fsrc?`Cifra copiada do <a href="${esc(fsrc)}" target="_blank" rel="noopener">${fsrc.includes('bananacifras')?'Banana Cifras':fsrc.includes('ultimate-guitar')?'Ultimate Guitar':fsrc.includes('cifraclub')?'Cifra Club':esc((fsrc.match(/^https?:\/\/(?:www\.)?([^/]+)/)||['','site'])[1])}</a>, do jeito que está lá.`:'';
   $('nxAi').innerHTML='';$('nxNote').textContent='';
   render();renderList();renderNext();window.scrollTo(0,0);
   try{if(cur.id)history.replaceState(null,'','#'+cur.id);}catch(e){}
@@ -1082,4 +1112,4 @@ if(store.mode==='db'){/* songs arrive by snapshot */}
 }
 </script>
 
-<script>if(!(window.claude&&window.claude.use)){const b=document.getElementById("bWeb");if(b)b.hidden=true;}</script></body></html>
+</body></html>

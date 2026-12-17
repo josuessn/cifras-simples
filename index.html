@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Cifras simples</title>
+<meta name="claude:search" content="Leitor e simplificador de cifras para violão com lista de músicas favoritas de A a Z ou por artista. Abra uma cifra, mude tom e capotraste, veja diagramas de acordes, rolagem automática e afinador. Parecido com um caderno de cifras.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -33,9 +34,9 @@ button.pri{background:var(--brand);color:var(--onbrand);border-color:var(--brand
 aside h2{font-size:16px;margin:0 0 8px}
 #q{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 #list{list-style:none;margin:10px 0;padding:0;display:grid;gap:2px}
-#list li button{width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;border-radius:0 8px 8px 0;padding:8px 10px;display:grid;gap:1px;font-weight:600}
-#list li button:hover{background:var(--panel)}
-#list li button.cur{border-left-color:var(--chord);background:var(--panel)}
+#list li :is(button,a){width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;border-radius:0 8px 8px 0;padding:8px 10px;display:grid;gap:1px;font-weight:600}
+#list li :is(button,a):hover{background:var(--panel)}
+#list li :is(button,a).cur{border-left-color:var(--chord);background:var(--panel)}
 #list small{color:var(--mute);font-weight:400;font-size:13px}
 .note{color:var(--mute);font-size:13px;margin:6px 0}
 #sideBtn{display:none}
@@ -129,7 +130,7 @@ a.btn:hover{border-color:var(--mute)}
 .hctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}.hctl input{flex:1 1 220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 .asongs.flat{padding-left:0;margin-left:0}.letter{font-weight:800;color:var(--brand);font-size:18px;margin:18px 0 4px;padding-bottom:2px;border-bottom:1px solid var(--line)}
 .hrow{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 10px;min-height:38px;font-weight:600}
-.hrow:hover{background:var(--panel)}.hrow small{color:var(--mute);font-weight:400;text-align:right}
+.hrow:hover{background:var(--panel)}a.hrow,#list li a{color:inherit;text-decoration:none;cursor:pointer}a.hrow:focus-visible,#list li a:focus-visible{outline:2px solid var(--chord);outline-offset:2px}.hrow small{color:var(--mute);font-weight:400;text-align:right}
 .arow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 .arow .tog{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}
 .arow .aname{flex:1;text-align:left;background:transparent;border:0;font-weight:700;padding:9px 6px}
@@ -155,6 +156,7 @@ a.btn:hover{border-color:var(--mute)}
 .scope button{text-align:left}
 @media(max-width:600px){#cpanel{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}}
 #srcLine a,#fvLinks a{color:var(--brand)}
+.foot{max-width:1400px;border-top:1px solid var(--line);padding-block:14px 28px}.foot p{margin:0;max-width:820px}
 .empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}aside{display:none;border-bottom:1px solid var(--line);padding-bottom:12px}aside.open{display:block}#sideBtn{display:inline-block}}
 @media(max-width:600px){.top h1{font-size:23px}.two{grid-template-columns:1fr}.tools{gap:8px 12px}.grp>span{display:none}.grp>span.keep{display:inline}.rule{grid-template-columns:auto minmax(0,1fr) auto}.rule .ar{display:none}.rule input[type=text]{grid-column:2}.rule .del{grid-column:3;grid-row:1}}
@@ -208,6 +210,7 @@ a.btn:hover{border-color:var(--mute)}
       <div class="hh"><h2>Buscar nos sites</h2></div>
       <form id="wForm" class="hctl"><input id="wq" type="search" placeholder="Artista ou música" aria-label="Música"><button class="pri" id="wGo">Buscar</button></form>
       <p class="note" id="wNote" style="margin:0 0 8px">Digite um artista para ver as músicas mais acessadas dele, ou o nome de uma música. Ao abrir uma música, procuro as versões no Cifra Club, no Ultimate Guitar e no Banana Cifras. Usa o navegador do app Claude para computador.</p>
+      <p class="note" id="wDisc" style="margin:0 0 8px">Este app não tem nenhum vínculo com o Cifra Club, o Banana Cifras ou o Ultimate Guitar, nem é endossado por eles. Os nomes aparecem só para indicar de onde vem cada cifra, e cada cifra trazida mostra o link para a página original no site.</p>
       <div id="wSite" hidden><p class="note" style="margin:0 0 6px">Para trazer uma cifra: abra ela no site, clique no botão <b>Ver no Cifras simples</b> nos seus favoritos e a cifra aparece aqui para você conferir e salvar.</p>
         <p class="note" style="margin:0">Ainda não tem o botão? Arraste este link para a barra de favoritos do navegador (no computador): <a id="bmLink" class="bm" href="#">Ver no Cifras simples</a></p></div>
       <div id="wRes"></div>
@@ -265,6 +268,8 @@ a.btn:hover{border-color:var(--mute)}
     </section>
   </main>
 </div>
+
+<footer class="foot gut"><p class="note">O Cifras simples é um projeto pessoal e não tem nenhum vínculo com o Cifra Club, o Banana Cifras, o Ultimate Guitar ou qualquer outro site citado, nem é endossado por eles. Os nomes e marcas citados pertencem aos seus respectivos donos. Cada cifra trazida de um desses sites mostra o link para a página original.</p></footer>
 
 <div id="pop" hidden></div>
 <div id="cpanel" hidden role="dialog" aria-label="Acorde"></div>
@@ -481,7 +486,7 @@ async function openFav(f){
   $('fvMeta').innerHTML=(f.tom?`Tom no Cifra Club <b>${esc(f.tom)}</b> · `:'')+LISTS(f).map(l=>`<span class="tag">${esc(l)}</span>`).join('');
   $('fvLinks').innerHTML=(f.cc?`<a class="btn" href="${esc(f.cc)}" target="_blank" rel="noopener">Abrir no Cifra Club</a>`:'')+(f.bc?`<a class="btn" href="${esc(f.bc)}" target="_blank" rel="noopener">Abrir no Banana Cifras</a>`:'');
   const a=f.artist.toLowerCase(),more=FAVS.filter(x=>x!==f&&x.artist.toLowerCase()===a).slice(0,6);
-  $('fvMore').innerHTML=more.length?more.map(favCard).join(''):'<div class="empty">Nenhuma outra música deste artista nas favoritas.</div>';
+  $('fvMore').innerHTML=more.length?more.map(favCard).join(''):'<div class="empty">Nenhuma outra música deste artista nas favoritas.</div>';try{history.replaceState(null,'','#f'+f.i);}catch(e){}
   renderList();window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-fav]');if(!b||b.closest('#list'))return;openFav(FAVS[+b.dataset.fav]);});
@@ -495,7 +500,7 @@ const store={mode:'pending',col:null,
       const timer=setTimeout(()=>{$('storeNote').textContent='Não consegui alcançar sua lista ainda. Tentando de novo…';},10000);
       this.col.onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);
         const S=[];for(const d of snap.docs){const v=d.data();if(v.kind==='song')S.push({...v,id:d.id});else if(d.id==='rules'&&v.rules&&!rulesDirty){if(!(v.v>=2)){RS=ZERO_RS();renderRules();this.saveRules();}else{RS={rules:v.rules,dropBass:!!v.dropBass,auto:!!v.auto,v:2};renderRules();}if(cur)render();}else if(d.id==='voicings'&&v.map){VOI=v.map;}}
-        songs=S;if(!snap.metadata.fromCache)$('storeNote').textContent='Salvas na sua conta Claude.';renderList();if(cur&&!$('viewer').hidden)renderNext();if(!$('home').hidden)renderHome();
+        songs=S;if(pendingHash&&S.some(x=>x.id===pendingHash)){const ph=pendingHash;pendingHash=null;open(S.find(x=>x.id===ph));}if(!snap.metadata.fromCache)$('storeNote').textContent='Salvas na sua conta Claude.';renderList();if(cur&&!$('viewer').hidden)renderNext();if(!$('home').hidden)renderHome();
       },e=>{clearTimeout(timer);$('storeNote').textContent='A lista parou de sincronizar. Recarregue a página.';});
     }else{this.mode='local';songs=ls.get('cifras.songs',[]);const r=ls.get('cifras.rules',null);if(r&&r.v>=2)RS=r;else{RS=ZERO_RS();ls.set('cifras.rules',RS);}VOI=ls.get('cifras.voi',{});
       $('storeNote').textContent='Salvas só neste navegador.';renderList();renderRules();if(cur){render();renderNext();}}
@@ -565,7 +570,15 @@ const nrm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u03
 function allItems(){const seen=new Set(),items=[];
   for(const s of songs){items.push({t:s.title||'Sem título',a:s.artist||'',id:s.id,mine:true});seen.add(fkey(s.title,s.artist));}
   for(const f of FAVS)if(!seen.has(f.k))items.push({t:f.title,a:f.artist,fav:f.i});return items;}
-function rowHtml(x,showArt){return `<button class="hrow" ${x.id?`data-id="${esc(x.id)}"`:`data-fav="${x.fav}"`}><span>${esc(x.t)}</span><small>${showArt?esc(x.a):''}${x.mine?' · salva':''}</small></button>`;}
+/* links reais: botão do meio / Ctrl+clique abrem a cifra em nova aba (#id salva, #fN favorita) */
+const ART_URL='https://claude.ai/artifact/DLBUncCZWtBpwJQza62QhX';
+const inClaude=()=>{try{if(window.claude)return true;const ao=location.ancestorOrigins;if(ao&&[...ao].some(o=>/(^|\.)claude\.ai$/.test(new URL(o).hostname)))return true;return /^https:\/\/claude\.ai\//.test(document.referrer);}catch(e){return false;}};
+const songHref=x=>esc((inClaude()?ART_URL:'')+'#'+(x.id?x.id:'f'+x.fav));
+const plainClick=e=>e.button===0&&!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey);
+let pendingHash=null;
+function openHash(h){const m=/^f(\d+)$/.exec(h);if(m){const f=FAVS[+m[1]];if(f){openFav(f);return true;}return false;}const s=songs.find(x=>x.id===h);if(s){open(s);return true;}return false;}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&!h.startsWith('import='))openHash(h);});
+function rowHtml(x,showArt){return `<a class="hrow" href="${songHref(x)}" ${x.id?`data-id="${esc(x.id)}"`:`data-fav="${x.fav}"`}><span>${esc(x.t)}</span><small>${showArt?esc(x.a):''}${x.mine?' · salva':''}</small></a>`;}
 function renderHome(){
   const q=nrm($('hq').value.trim());let items=allItems();const total=items.length;
   if(q)items=items.filter(x=>nrm(x.t+' '+x.a).includes(q));
@@ -588,7 +601,7 @@ $('hArt').onclick=()=>{homeMode='art';ls.set('cifras.home',homeMode);renderHome(
 $('hList').onclick=()=>{homeMode='list';ls.set('cifras.home',homeMode);renderHome();};
 $('hq').oninput=renderHome;
 $('homeList').onclick=e=>{const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;if(openArts.has(k))openArts.delete(k);else openArts.add(k);renderHome();return;}
-  const r=e.target.closest('.hrow');if(!r)return;if(r.dataset.id){const s=songs.find(x=>x.id===r.dataset.id);if(s)open(s);}else openFav(FAVS[+r.dataset.fav]);};
+  const r=e.target.closest('.hrow');if(!r||!plainClick(e))return;e.preventDefault();if(r.dataset.id){const s=songs.find(x=>x.id===r.dataset.id);if(s)open(s);}else openFav(FAVS[+r.dataset.fav]);};
 
 /* ---------- buscar nos sites (navegador do app Claude) ---------- */
 let mcpP=null;const getMcp=()=>mcpP||(mcpP=(window.claude&&claude.use?claude.use('mcp'):Promise.resolve(null)).catch(()=>null));
@@ -740,7 +753,7 @@ function open(s){
   const fsrc=cur.src||(cur.fav!=null&&FAVS[cur.fav]?FAVS[cur.fav].src:'');$('srcLine').innerHTML=fsrc?`Cifra copiada do <a href="${esc(fsrc)}" target="_blank" rel="noopener">${fsrc.includes('bananacifras')?'Banana Cifras':fsrc.includes('ultimate-guitar')?'Ultimate Guitar':fsrc.includes('cifraclub')?'Cifra Club':esc((fsrc.match(/^https?:\/\/(?:www\.)?([^/]+)/)||['','site'])[1])}</a>, do jeito que está lá.`:'';
   $('nxAi').innerHTML='';$('nxNote').textContent='';
   render();renderList();renderNext();window.scrollTo(0,0);
-  try{if(cur.id)history.replaceState(null,'','#'+cur.id);}catch(e){}
+  try{history.replaceState(null,'','#'+(cur.id||(cur.fav!=null?'f'+cur.fav:'')));}catch(e){}
 }
 function persist(){if(!cur||cur.example)return;if(!cur.id&&cur.fav!=null){cur.id=newId();cur.created=Date.now();$('bSave').hidden=true;$('bDel').hidden=false;}if(cur.id)later('song',()=>store.save(cur),600);}
 function render(){
@@ -782,14 +795,14 @@ function renderList(){
   if(sideMode==='fav'){const q=$('q').value.trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');const sk=savedKeys();
     $('sideBtn').textContent=`Minhas cifras (${songs.length})`;
     const F=[...FAVS].sort((x,y)=>x.artist.localeCompare(y.artist,'pt')||x.title.localeCompare(y.title,'pt')).filter(f=>!q||(f.title+' '+f.artist).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').includes(q));
-    $('list').innerHTML=F.map(f=>`<li><button data-fav="${f.i}" class="${curFav===f||(cur&&cur.fav===f.i)?'cur':''}"><span>${esc(f.title)}</span><small>${esc(f.artist)}${sk.has(f.k)?' · <span class="tag ok">salva</span>':''}</small></button></li>`).join('')||'<li class="note">Nada encontrado.</li>';
+    $('list').innerHTML=F.map(f=>`<li><a href="${songHref({fav:f.i})}" data-fav="${f.i}" class="${curFav===f||(cur&&cur.fav===f.i)?'cur':''}"><span>${esc(f.title)}</span><small>${esc(f.artist)}${sk.has(f.k)?' · <span class="tag ok">salva</span>':''}</small></a></li>`).join('')||'<li class="note">Nada encontrado.</li>';
     $('storeNote').dataset.k=$('storeNote').dataset.k||'';return;}
   const q=$('q').value.trim().toLowerCase();
   const S=[...songs].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(s=>!q||(s.title+' '+s.artist).toLowerCase().includes(q));
   $('sideBtn').textContent=`Minhas cifras (${songs.length})`;
   const ul=$('list');
   if(!songs.length&&store.mode!=='pending'){ul.innerHTML='<li class="empty">Nenhuma cifra salva ainda. Use Nova cifra e cole uma.</li>';return;}
-  ul.innerHTML=S.map(s=>`<li><button data-id="${esc(s.id)}" class="${cur&&cur.id===s.id?'cur':''}"><span>${esc(s.title||'Sem título')}</span><small>${esc(s.artist||'')}${s.capo?` · capo ${s.capo}`:''}${s.tr?` · ${s.tr>0?'+':''}${s.tr} st`:''}</small></button></li>`).join('')||'<li class="note">Nada encontrado.</li>';
+  ul.innerHTML=S.map(s=>`<li><a href="${songHref(s)}" data-id="${esc(s.id)}" class="${cur&&cur.id===s.id?'cur':''}"><span>${esc(s.title||'Sem título')}</span><small>${esc(s.artist||'')}${s.capo?` · capo ${s.capo}`:''}${s.tr?` · ${s.tr>0?'+':''}${s.tr} st`:''}</small></a></li>`).join('')||'<li class="note">Nada encontrado.</li>';
 }
 function renderRules(){
   $('rules').innerHTML=(RS.rules.length?'':'<div class="empty" style="margin:8px 0">Nenhuma regra ainda. Por enquanto a versão Simplificada é igual à Original. Vamos criando as regras aos poucos.</div>')+RS.rules.map((r,i)=>`<div class="rule" data-i="${i}"><input type="checkbox" data-k="on" ${r.on?'checked':''} aria-label="Ativa"><textarea data-k="from" aria-label="Terminações">${esc(r.from)}</textarea><span class="ar">→</span><input type="text" data-k="to" value="${esc(r.to)}" placeholder="maior" aria-label="Vira"><button class="del" data-del="${i}" aria-label="Remover regra">×</button></div>`).join('');
@@ -828,7 +841,7 @@ $('fUp').onclick=()=>{fs=Math.min(30,fs+1);ls.set('cifras.fs',fs);$('sheet').sty
 $('bTabs').onclick=()=>{showTabs=!showTabs;ls.set('cifras.tabs',showTabs);render();};
 $('vSimp').onclick=()=>{simp=true;ls.set('cifras.simp',true);render();};$('vOrig').onclick=()=>{simp=false;ls.set('cifras.simp',false);render();};
 $('sugg').onclick=e=>{const b=e.target.closest('.chip');if(!b||!cur)return;cur.tr=+b.dataset.tr;cur.capo=+b.dataset.capo;render();persist();};
-$('list').onclick=e=>{const fb=e.target.closest('button[data-fav]');if(fb){openFav(FAVS[+fb.dataset.fav]);return;}const b=e.target.closest('button[data-id]');if(!b)return;const s=songs.find(x=>x.id===b.dataset.id);if(s)open(s);};
+$('list').onclick=e=>{if(!plainClick(e))return;const fb=e.target.closest('[data-fav]');if(fb){e.preventDefault();openFav(FAVS[+fb.dataset.fav]);return;}const b=e.target.closest('[data-id]');if(!b)return;e.preventDefault();const s=songs.find(x=>x.id===b.dataset.id);if(s)open(s);};
 $('q').oninput=renderList;
 $('stMine').onclick=()=>{sideMode='mine';ls.set('cifras.side',sideMode);renderList();};
 $('stFav').onclick=()=>{sideMode='fav';ls.set('cifras.side',sideMode);renderList();};
@@ -1107,7 +1120,7 @@ $('tClose').onclick=()=>{$('tunerPanel').hidden=true;stopMic();};
 
 /* ---------- boot ---------- */
 renderRules();renderList();showHome();
-store.init().then(()=>{const h=location.hash.slice(1);if(h){const s=songs.find(x=>x.id===h);if(s)open(s);}else if(!$('home').hidden)renderHome();
+store.init().then(()=>{const h=BOOT_HASH.slice(1);if(h&&!h.startsWith('import=')){if(!openHash(h)&&/^s[a-z0-9]+$/.test(h))pendingHash=h;}else if(!$('home').hidden)renderHome();
   else if(songs.length&&cur&&cur.example){/* keep the example visible until a song is picked */}});
 if(store.mode==='db'){/* songs arrive by snapshot */}
 }
